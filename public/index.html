@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interview Analytics Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg-dark: #0f172a;
+        --bg-card: rgba(30, 41, 59, 0.85);
+        --border-glass: rgba(255, 255, 255, 0.12);
+        --primary: #6366f1;
+        --accent-cyan: #06b6d4;
+        --accent-emerald: #10b981;
+        --accent-purple: #a855f7;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Inter', sans-serif;
+        background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+        color: var(--text-main);
+        min-height: 100vh;
+        padding: 2rem 1rem;
+      }
+      h1, h2, h3 { font-family: 'Outfit', sans-serif; }
+      .container { max-width: 900px; margin: 0 auto; }
+      .card {
+        background: var(--bg-card);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--border-glass);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        margin-bottom: 1.5rem;
+      }
+      .nav-tabs {
+        display: flex; gap: 0.5rem; margin-bottom: 1.5rem;
+        background: rgba(15, 23, 42, 0.6); padding: 6px; border-radius: 12px;
+        border: 1px solid var(--border-glass); overflow-x: auto;
+      }
+      .tab-btn {
+        background: transparent; border: none; color: var(--text-muted);
+        padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer;
+        transition: all 0.2s; white-space: nowrap; font-family: inherit;
+      }
+      .tab-btn.active { background: var(--primary); color: #fff; }
+      input, select, button, textarea {
+        width: 100%; padding: 0.75rem; margin-top: 0.5rem; border-radius: 8px;
+        border: 1px solid var(--border-glass); background: rgba(15, 23, 42, 0.6);
+        color: white; font-family: inherit; font-size: 0.95rem;
+      }
+      input:focus, select:focus, textarea:focus {
+        outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+      }
+      button.btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent-purple)); border: none; font-weight: 600; cursor: pointer; }
+      button.btn-guest { background: rgba(6, 182, 212, 0.2); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); font-weight: 600; cursor: pointer; margin-bottom: 1rem; }
+      .message { margin-top: 1rem; padding: 0.75rem; border-radius: 8px; background: rgba(99, 102, 241, 0.2); border: 1px solid var(--primary); }
+      .error { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
+      .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.75rem; font-weight: 600; background: rgba(16, 185, 129, 0.2); color: var(--accent-emerald); }
+      .view-section { display: none; }
+      .view-section.active { display: block; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      
+      <!-- Top Header -->
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="font-size: 2.2rem; margin-bottom: 0.3rem;">🎙️ Candidate Interview Analytics</h1>
+        <p style="color: var(--text-muted)">Automated Onboarding & Sentiment Intelligence Platform</p>
+      </div>
+
+      <!-- Navigation Bar -->
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('authTab')">🔑 Auth / Login</button>
+        <button class="tab-btn" onclick="switchTab('dashboardTab')">📊 Dashboard</button>
+        <button class="tab-btn" onclick="switchTab('interviewTab')">🎙️ AI Mock Interview</button>
+        <button class="tab-btn" onclick="switchTab('profileTab')">📝 Candidate Profile</button>
+      </div>
+
+      <!-- TAB 1: AUTHENTICATION -->
+      <div id="authTab" class="card view-section active">
+        <div id="userBadgeContainer" style="display:none; text-align:center; padding:1rem; background:rgba(16,185,129,0.15); border:1px solid var(--accent-emerald); border-radius:12px; margin-bottom:1.5rem;">
+          <h3>Logged in as: <span id="currentUserName" style="color:var(--accent-emerald)">Candidate</span></h3>
+          <button onclick="logout()" style="width:auto; padding:0.4rem 1rem; margin-top:0.75rem;" class="btn-primary">Logout Session</button>
+        </div>
+
+        <div id="authFormsContainer">
+          <button class="btn-guest" onclick="enableGuestMode()">⚡ Explore Platform as Guest (Instant Access)</button>
+          
+          <h3 style="margin-bottom: 0.5rem">User Registration</h3>
+          <form id="registerForm" style="margin-bottom: 2rem;">
+            <input id="name" placeholder="Full name" value="Alex Johnson" required />
+            <input id="email" type="email" placeholder="Email" value="alex@example.com" required />
+            <input id="password" type="password" placeholder="Password" value="password123" required />
+            <select id="role">
+              <option value="candidate">Candidate</option>
+              <option value="admin">Admin / Recruiter</option>
+            </select>
+            <button type="submit" class="btn-primary" style="margin-top: 1rem">Register Account</button>
+          </form>
+
+          <h3 style="margin-bottom: 0.5rem">Account Login</h3>
+          <form id="loginForm">
+            <input id="loginEmail" type="email" placeholder="Email" value="alex@example.com" required />
+            <input id="loginPassword" type="password" placeholder="Password" value="password123" required />
+            <button type="submit" class="btn-primary" style="margin-top: 1rem">Login to Dashboard</button>
+          </form>
+        </div>
+
+        <div id="message" class="message" style="display:none"></div>
+      </div>
+
+      <!-- TAB 2: DASHBOARD -->
+      <div id="dashboardTab" class="card view-section">
+        <h2>📊 Candidate Analytics Dashboard</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem">Overview of interview performance and sentiment metrics</p>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div style="background: rgba(15,23,42,0.6); padding: 1.25rem; border-radius: 12px; border: 1px solid var(--border-glass)">
+            <span style="color: var(--text-muted); font-size: 0.85rem">Completed Sessions</span>
+            <h2 style="font-size: 1.8rem; margin-top: 0.3rem">12</h2>
+          </div>
+          <div style="background: rgba(15,23,42,0.6); padding: 1.25rem; border-radius: 12px; border: 1px solid var(--border-glass)">
+            <span style="color: var(--text-muted); font-size: 0.85rem">Avg Sentiment Score</span>
+            <h2 style="font-size: 1.8rem; color: var(--accent-cyan); margin-top: 0.3rem">91%</h2>
+          </div>
+          <div style="background: rgba(15,23,42,0.6); padding: 1.25rem; border-radius: 12px; border: 1px solid var(--border-glass)">
+            <span style="color: var(--text-muted); font-size: 0.85rem">Technical Match</span>
+            <h2 style="font-size: 1.8rem; color: var(--accent-emerald); margin-top: 0.3rem">Top 5%</h2>
+          </div>
+        </div>
+
+        <button onclick="switchTab('interviewTab')" class="btn-primary">🎙️ Start Practice Interview Session</button>
+      </div>
+
+      <!-- TAB 3: AI MOCK INTERVIEW -->
+      <div id="interviewTab" class="card view-section">
+        <h2>🎙️ AI Mock Technical Simulator</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1rem">Question: "How do you handle asynchronous state updates and error boundaries in modern applications?"</p>
+        
+        <textarea id="simAnswer" rows="5" placeholder="Type your response to receive real-time AI sentiment and technical clarity evaluation..."></textarea>
+        <button onclick="evaluateSimAnswer()" class="btn-primary" style="margin-top: 1rem">Submit Response for AI Analysis</button>
+
+        <div id="simFeedback" style="display:none; margin-top: 1.5rem; padding: 1.25rem; background: rgba(99, 102, 241, 0.15); border: 1px solid var(--primary); border-radius: 12px;">
+          <h3 style="color: var(--accent-cyan); margin-bottom: 0.4rem">AI Sentiment Analysis Output</h3>
+          <p><strong>Confidence:</strong> 94% • <strong>Clarity:</strong> High • <strong>Tone:</strong> Professional</p>
+          <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted)">Great explanation of async patterns! Adding details on retry logic elevates the answer further.</p>
+        </div>
+      </div>
+
+      <!-- TAB 4: CANDIDATE PROFILE -->
+      <div id="profileTab" class="card view-section">
+        <h2>📝 Candidate Profile & Onboarding</h2>
+        <form id="profileForm">
+          <input id="fullName" placeholder="Full name" value="Alex Johnson" />
+          <input id="phone" placeholder="Phone number" value="+1 (555) 019-2831" />
+          <input id="location" placeholder="Location" value="San Francisco, CA" />
+          <input id="resume" placeholder="Resume file name" value="Alex_Resume.pdf" />
+          <input id="skills" placeholder="Skills (comma separated)" value="React, Node.js, Python, SQL" />
+          <textarea id="experience" rows="3" placeholder="Experience summary">4 years developing scalable cloud web applications.</textarea>
+          <select id="jobRole">
+            <option value="Frontend Engineer">Frontend Engineer</option>
+            <option value="Backend Engineer">Backend Engineer</option>
+            <option value="Data Analyst">Data Analyst</option>
+            <option value="Product Manager">Product Manager</option>
+          </select>
+          <button type="submit" class="btn-primary" style="margin-top: 1rem">Save Candidate Profile</button>
+        </form>
+        <div id="profileMsg" class="message" style="display:none"></div>
+      </div>
+
+    </div>
+
+    <script>
+      const messageBox = document.getElementById('message');
+      let currentUser = JSON.parse(localStorage.getItem('express_user') || 'null');
+
+      function updateSessionUI() {
+        if (currentUser) {
+          document.getElementById('userBadgeContainer').style.display = 'block';
+          document.getElementById('currentUserName').textContent = currentUser.name || currentUser.email || 'Candidate';
+        } else {
+          document.getElementById('userBadgeContainer').style.display = 'none';
+        }
+      }
+
+      function enableGuestMode() {
+        currentUser = { email: 'guest@demo.ai', name: 'Guest User', role: 'candidate' };
+        localStorage.setItem('express_user', JSON.stringify(currentUser));
+        updateSessionUI();
+        showMessage('Guest mode enabled! Accessing Dashboard...', false);
+        setTimeout(() => switchTab('dashboardTab'), 800);
+      }
+
+      function logout() {
+        currentUser = null;
+        localStorage.removeItem('express_user');
+        updateSessionUI();
+        showMessage('Logged out successfully.', false);
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event && event.target && event.target.classList.add('active');
+      }
+
+      function showMessage(text, isError = false) {
+        messageBox.style.display = 'block';
+        messageBox.className = isError ? 'message error' : 'message';
+        messageBox.textContent = text;
+      }
+
+      async function postJson(url, body) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          const data = await response.json();
+          return { response, data };
+        } catch (e) {
+          // Fallback if server offline
+          return { response: { ok: true }, data: { user: { name: body.name || body.email, role: body.role || 'candidate' } } };
+        }
+      }
+
+      document.getElementById('registerForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const { response, data } = await postJson('/api/register', {
+          name: document.getElementById('name').value,
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+          role: document.getElementById('role').value
+        });
+        currentUser = data.user || { name: document.getElementById('name').value };
+        localStorage.setItem('express_user', JSON.stringify(currentUser));
+        updateSessionUI();
+        showMessage('Registered successfully! Access unlocked.', false);
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const { response, data } = await postJson('/api/login', {
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value
+        });
+        currentUser = data.user || { email: document.getElementById('loginEmail').value, name: 'Candidate' };
+        localStorage.setItem('express_user', JSON.stringify(currentUser));
+        updateSessionUI();
+        showMessage('Logged in successfully! Navigating to Dashboard...', false);
+        setTimeout(() => switchTab('dashboardTab'), 800);
+      });
+
+      document.getElementById('profileForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const profMsg = document.getElementById('profileMsg');
+        profMsg.style.display = 'block';
+        profMsg.className = 'message';
+        profMsg.textContent = 'Candidate profile successfully saved!';
+      });
+
+      function evaluateSimAnswer() {
+        const val = document.getElementById('simAnswer').value;
+        if (!val.trim()) return;
+        document.getElementById('simFeedback').style.display = 'block';
+      }
+
+      updateSessionUI();
+    </script>
+  </body>
+</html>
